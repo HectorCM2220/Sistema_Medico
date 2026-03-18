@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión Médica</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="app-layout">
+        <header class="top-bar">
+            <div class="logo">
+                <div class="blue-dot"></div>
+                <h1>Sistema Médico</h1>
+            </div>
+            <h2 id="reloj">--:--:--</h2>
+            <div class="dep-indicator">Panel <span id="stat-dep-name">(General)</span></div>
+        </header>
+
+        <main class="main-content">
+            <div class="content-container">
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-value" id="espera-total">0</div>
+                        <div class="stat-label">En Espera</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="atendidos-total">0</div>
+                        <div class="stat-label">Atendidos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="espera-promedio">0m</div>
+                        <div class="stat-label">Espera Promedio</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <aside class="side-panel">
+                        <div class="glass">
+                            <div class="panel-header">
+                                <h3>Registro de Paciente</h3>
+                            </div>
+                            <form id="registro-form">
+                                <div class="form-group">
+                                    <label for="nombre">Nombre del Paciente</label>
+                                    <input type="text" id="nombre" required placeholder="Ej. Carlos Mendoza" title="Ingrese el nombre completo del paciente">
+                                </div>
+                                <div class="form-group">
+                                    <label for="departamento">Departamento</label>
+                                    <select id="departamento" title="Seleccione el departamento médico">
+                                        <option value="General">Medicina General</option>
+                                        <option value="Pediatría">Pediatría</option>
+                                        <option value="Urgencias">Urgencias</option>
+                                        <option value="Cardiología">Cardiología</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="prioridad">Prioridad Médica</label>
+                                    <select id="prioridad" title="Seleccione el nivel de prioridad médica">
+                                        <option value="1">1 - EMERGENCIA</option>
+                                        <option value="2">2 - URGENCIA</option>
+                                        <option value="3">3 - PRIORITARIO</option>
+                                        <option value="4">4 - NORMAL</option>
+                                        <option value="5" selected>5 - NO URGENTE</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn-primary">Registrar en Cola</button>
+                            </form>
+                        </div>
+
+                        <div class="glass stats-margin">
+                            <div class="panel-header">
+                                <h3>Nueva Reserva</h3>
+                            </div>
+                            <form id="reserva-form">
+                                <div class="form-group">
+                                    <label for="res-nombre">Nombre del Paciente</label>
+                                    <input type="text" id="res-nombre" required title="Nombre para la reserva">
+                                </div>
+                                <div class="form-group">
+                                    <label for="res-fecha">Fecha y Hora</label>
+                                    <input type="datetime-local" id="res-fecha" required title="Fecha y hora de la cita">
+                                </div>
+                                <div class="form-group">
+                                    <label for="res-dep">Departamento</label>
+                                    <select id="res-dep" title="Departamento para la reserva">
+                                        <option value="General">General</option>
+                                        <option value="Pediatría">Pediatría</option>
+                                        <option value="Urgencias">Urgencias</option>
+                                        <option value="Cardiología">Cardiología</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn-secondary">Agendar Cita</button>
+                            </form>
+                        </div>
+                    </aside>
+
+                    <section class="main-panel">
+                        <div class="tabs-row">
+                            <div class="tabs">
+                                <button class="tab-btn active" onclick="switchTab('colas')" title="Ver pacientes en espera">En Espera</button>
+                                <button class="tab-btn" onclick="switchTab('reservas')" title="Ver citas programadas">Reservas</button>
+                                <button class="tab-btn" onclick="switchTab('turnos')" title="Vista para sala de espera">Vista Pública</button>
+                            </div>
+                            <select id="filtro-dep" class="dep-select auto-width" title="Filtrar por departamento">
+                                <option value="General">General</option>
+                                <option value="Pediatría">Pediatría</option>
+                                <option value="Urgencias">Urgencias</option>
+                                <option value="Cardiología">Cardiología</option>
+                            </select>
+                        </div>
+
+                        <div id="tab-colas" class="tab-content active">
+                            <div class="glass">
+                                <div class="panel-header">
+                                    <h3>Cola de Atención</h3>
+                                </div>
+
+                                <div id="proximo-atender" class="next-patient-card">
+                                    <div class="next-label">Próximo Paciente</div>
+                                    <div class="next-name" id="proximo-nombre">-</div>
+                                    <button class="btn-primary btn-sm-atender" onclick="atenderPaciente()" title="Marcar paciente como atendido">Marcar Atención</button>
+                                </div>
+
+                                <div id="lista-pacientes" class="queue-list"></div>
+                            </div>
+                        </div>
+
+                        <div id="tab-reservas" class="tab-content">
+                            <div class="glass">
+                                <div class="panel-header">
+                                    <h3>Listado de Reservas</h3>
+                                </div>
+                                <div class="queue-list" id="lista-reservas"></div>
+                            </div>
+                        </div>
+
+                        <div id="tab-turnos" class="tab-content">
+                            <div class="public-view glass">
+                                <div class="now-serving">
+                                    <span class="label">LLAMANDO A:</span>
+                                    <h1 id="public-current">-</h1>
+                                    <p id="public-dep" class="patient-meta public-dep-styled">-</p>
+                                </div>
+                                <div class="waiting-line next-turns-margin">
+                                    <h3 class="next-turns-header">PRÓXIMOS TURNOS</h3>
+                                    <div id="public-list"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container"></div>
+    <script src="/static/script.js"></script>
+</body>
+</html>
